@@ -16,20 +16,26 @@
 		5A9E097006764B528D25D307 /* QuotaMenuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C4F580F5B0A898A3331FB8E /* QuotaMenuView.swift */; };
 		664B483472C816BDECEF10E5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 58EBEC28E0F420766F032ACF /* Assets.xcassets */; };
 		67B373BECC668BE6ECB1E055 /* KeychainHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E6EB863A0F9B23F1D06C43B /* KeychainHelper.swift */; };
+		6EF4F314C56C82C93AD7E1E3 /* AntigravityQuotaParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 952830642EC155AC43C78237 /* AntigravityQuotaParser.swift */; };
 		759465FC1EA61C7B668DD55F /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3784E6B51C1686E494C40F32 /* SettingsView.swift */; };
 		88EDD6E25DEDAC3A16AFB4F5 /* Site.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10D6229B5F04EE3C7021539D /* Site.swift */; };
+		8CEB6FFCAECE232D13F8277A /* AntigravityQuotaParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 008BD9B6B204C7CCDDD46E7E /* AntigravityQuotaParserTests.swift */; };
 		9B968B1ABF2D09FD216276EA /* QuotaRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37E276F49F483B9CFB81E6DF /* QuotaRowView.swift */; };
+		9BCE423BE92EBEF17B7EAC59 /* AntigravityFetcherTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05F312D1C3ABA03588EEF071 /* AntigravityFetcherTests.swift */; };
 		9D9C1C92E7CDCC83E19E6CFC /* KeychainHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E6EB863A0F9B23F1D06C43B /* KeychainHelper.swift */; };
 		BE1C1E3FBA0A2B19CEB49460 /* QuotaListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2768A4F74B6CD3D145DEB9F /* QuotaListView.swift */; };
 		CC0235E642D05E9F970806F1 /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66619F2F4C792BFC9876AA70 /* NotificationService.swift */; };
 		D1C7722ABE083D5548067FBA /* QuotaMenuApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98A381453B8BA8F1E58080C9 /* QuotaMenuApp.swift */; };
 		D3BFCA081BA48C1C2A920C73 /* ClaudeQuotaParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA537FB772E8C10C874CB9B8 /* ClaudeQuotaParserTests.swift */; };
 		E8D619CD9669163770CD99EA /* UpdateChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61E1FC8443DA3071C71CB989 /* UpdateChecker.swift */; };
+		EEBE982CA72990C7C1B06DE2 /* AntigravityQuotaParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 952830642EC155AC43C78237 /* AntigravityQuotaParser.swift */; };
 		F67776275E2EA106CB7A95B1 /* QuotaData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D19B821E5B97041D46AAEC0 /* QuotaData.swift */; };
 		F6AD7FC8EBB42154191B9C02 /* Site.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10D6229B5F04EE3C7021539D /* Site.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		008BD9B6B204C7CCDDD46E7E /* AntigravityQuotaParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AntigravityQuotaParserTests.swift; sourceTree = "<group>"; };
+		05F312D1C3ABA03588EEF071 /* AntigravityFetcherTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AntigravityFetcherTests.swift; sourceTree = "<group>"; };
 		10D6229B5F04EE3C7021539D /* Site.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Site.swift; sourceTree = "<group>"; };
 		3784E6B51C1686E494C40F32 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		37E276F49F483B9CFB81E6DF /* QuotaRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuotaRowView.swift; sourceTree = "<group>"; };
@@ -44,6 +50,7 @@
 		8E7D81113854F71B1E0EF92F /* PanelManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelManager.swift; sourceTree = "<group>"; };
 		92E7B457EDCF12D1AB521286 /* QuotaMenu.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = QuotaMenu.entitlements; sourceTree = "<group>"; };
 		9513E3E4E2E39E7F3AA24D4C /* QuotaViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuotaViewModel.swift; sourceTree = "<group>"; };
+		952830642EC155AC43C78237 /* AntigravityQuotaParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AntigravityQuotaParser.swift; sourceTree = "<group>"; };
 		98A381453B8BA8F1E58080C9 /* QuotaMenuApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuotaMenuApp.swift; sourceTree = "<group>"; };
 		9B908ED938DFDD3E0D7DC633 /* QuotaMenuTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = QuotaMenuTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA537FB772E8C10C874CB9B8 /* ClaudeQuotaParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeQuotaParserTests.swift; sourceTree = "<group>"; };
@@ -56,6 +63,7 @@
 		037B00CDEDCF68E1998E7034 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				952830642EC155AC43C78237 /* AntigravityQuotaParser.swift */,
 				66619F2F4C792BFC9876AA70 /* NotificationService.swift */,
 				AE3CBD36F3C16EB7C4C9FB7A /* QuotaService.swift */,
 				61E1FC8443DA3071C71CB989 /* UpdateChecker.swift */,
@@ -75,6 +83,8 @@
 		14FDE13B12963781F1296441 /* QuotaMenuTests */ = {
 			isa = PBXGroup;
 			children = (
+				05F312D1C3ABA03588EEF071 /* AntigravityFetcherTests.swift */,
+				008BD9B6B204C7CCDDD46E7E /* AntigravityQuotaParserTests.swift */,
 				AA537FB772E8C10C874CB9B8 /* ClaudeQuotaParserTests.swift */,
 			);
 			path = QuotaMenuTests;
@@ -236,6 +246,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9BCE423BE92EBEF17B7EAC59 /* AntigravityFetcherTests.swift in Sources */,
+				EEBE982CA72990C7C1B06DE2 /* AntigravityQuotaParser.swift in Sources */,
+				8CEB6FFCAECE232D13F8277A /* AntigravityQuotaParserTests.swift in Sources */,
 				D3BFCA081BA48C1C2A920C73 /* ClaudeQuotaParserTests.swift in Sources */,
 				9D9C1C92E7CDCC83E19E6CFC /* KeychainHelper.swift in Sources */,
 				F67776275E2EA106CB7A95B1 /* QuotaData.swift in Sources */,
@@ -248,6 +261,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6EF4F314C56C82C93AD7E1E3 /* AntigravityQuotaParser.swift in Sources */,
 				67B373BECC668BE6ECB1E055 /* KeychainHelper.swift in Sources */,
 				CC0235E642D05E9F970806F1 /* NotificationService.swift in Sources */,
 				525789119ADDE56258E6FEC5 /* PanelManager.swift in Sources */,

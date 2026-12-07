@@ -41,6 +41,7 @@ targets:
     sources:
       - QuotaMenuTests
       - QuotaMenu/Services/QuotaService.swift
+      - QuotaMenu/Services/AntigravityQuotaParser.swift
       - QuotaMenu/Models/QuotaData.swift
       - QuotaMenu/Models/Site.swift
       - QuotaMenu/Utilities/KeychainHelper.swift

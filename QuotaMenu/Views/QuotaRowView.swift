@@ -73,7 +73,15 @@ struct QuotaRowView: View {
                 } else {
                     Divider().padding(.bottom, 8)
 
-                    ForEach(item.windows) { window in
+                    ForEach(Array(item.windows.enumerated()), id: \.element.id) { index, window in
+                        if let group = window.group,
+                           index == 0 || item.windows[index - 1].group != group {
+                            if index > 0 { Divider().padding(.bottom, 8) }
+                            Text(group)
+                                .font(.system(size: 10, weight: .semibold))
+                                .foregroundStyle(.secondary)
+                                .padding(.bottom, 8)
+                        }
                         windowRow(window)
                             .padding(.bottom, 10)
                     }
@@ -113,10 +121,10 @@ struct QuotaRowView: View {
 
                 Spacer()
 
-                Text(String(format: "%.0f%%", window.remaining))
+                Text(window.showsQuotaAvailable ? "额度可用" : String(format: "%.0f%%", window.remaining))
                     .font(.system(size: 11, weight: .semibold))
                     .monospacedDigit()
-                    .foregroundStyle(window.statusColor)
+                    .foregroundStyle(.primary)
 
                 if let reset = window.resetTimeFormatted {
                     Text(reset)

@@ -115,6 +115,12 @@ enum ClaudeQuotaParser {
 }
 
 actor QuotaFetcher {
+    private let session: URLSession
+
+    init(session: URLSession = .shared) {
+        self.session = session
+    }
+
     private var cache: [String: QuotaItem] = [:]
     private var cacheTimes: [String: Date] = [:]
     private let cacheTTL: TimeInterval = 300
@@ -190,7 +196,7 @@ actor QuotaFetcher {
         var req = URLRequest(url: url, timeoutInterval: 15)
         req.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
         do {
-            let (data, resp) = try await URLSession.shared.data(for: req)
+            let (data, resp) = try await session.data(for: req)
             guard let http = resp as? HTTPURLResponse, (200..<300).contains(http.statusCode) else { return [] }
             let decoded = try JSONDecoder().decode(AuthFilesResponse.self, from: data)
             return decoded.files ?? []
@@ -202,7 +208,7 @@ actor QuotaFetcher {
         var req = URLRequest(url: url, timeoutInterval: 15)
         req.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
         do {
-            let (data, resp) = try await URLSession.shared.data(for: req)
+            let (data, resp) = try await session.data(for: req)
             guard let http = resp as? HTTPURLResponse, http.statusCode == 200 else { return nil }
             return try JSONSerialization.jsonObject(with: data) as? [String: Any]
         } catch { return nil }
@@ -226,7 +232,7 @@ actor QuotaFetcher {
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.httpBody = try JSONSerialization.data(withJSONObject: payload)
 
-        let (respData, resp) = try await URLSession.shared.data(for: req)
+        let (respData, resp) = try await session.data(for: req)
         guard let http = resp as? HTTPURLResponse else {
             throw QuotaError.badResponse
         }
@@ -408,94 +414,79 @@ actor QuotaFetcher {
     // MARK: - Antigravity
 
     private static let antigravityURLs = [
-        "https://daily-cloudcode-pa.googleapis.com/v1internal:fetchAvailableModels",
-        "https://daily-cloudcode-pa.sandbox.googleapis.com/v1internal:fetchAvailableModels",
-        "https://cloudcode-pa.googleapis.com/v1internal:fetchAvailableModels",
+        "https://daily-cloudcode-pa.googleapis.com/v1internal:retrieveUserQuotaSummary",
+        "https://daily-cloudcode-pa.sandbox.googleapis.com/v1internal:retrieveUserQuotaSummary",
+        "https://cloudcode-pa.googleapis.com/v1internal:retrieveUserQuotaSummary",
     ]
 
-    private static let antigravityGroups: [(id: String, label: String, identifiers: [String])] = [
-        ("claude-gpt", "Claude/GPT", ["claude-sonnet-4-6", "claude-opus-4-6-thinking", "gpt-oss-120b-medium"]),
-        ("gemini-3-pro", "Gemini 3 Pro", ["gemini-3-pro-high", "gemini-3-pro-low"]),
-        ("gemini-3-1-pro-series", "Gemini 3.1 Pro Series", ["gemini-3.1-pro-high", "gemini-3.1-pro-low"]),
-        ("gemini-2-5-flash", "Gemini 2.5 Flash", ["gemini-2.5-flash", "gemini-2.5-flash-thinking"]),
-        ("gemini-2-5-flash-lite", "Gemini 2.5 Flash Lite", ["gemini-2.5-flash-lite"]),
-        ("gemini-2-5-cu", "Gemini 2.5 CU", ["rev19-uic3-1p"]),
-        ("gemini-3-flash", "Gemini 3 Flash", ["gemini-3-flash"]),
-        ("gemini-image", "gemini-3.1-flash-image", ["gemini-3.1-flash-image"]),
+    private static let antigravityHeaders = [
+        "Authorization": "Bearer $TOKEN$",
+        "Content-Type": "application/json",
+        "User-Agent": "antigravity/hub/2.23.0 darwin/arm64",
     ]
+
+    private func antigravityPlan(site: Site, key: String, authIndex: String) async -> String? {
+        do {
+            let result = try await apiCall(
+                site: site, key: key, authIndex: authIndex, method: "POST",
+                url: "https://daily-cloudcode-pa.googleapis.com/v1internal:loadCodeAssist",
+                headers: Self.antigravityHeaders,
+                data: #"{"metadata":{"ideType":"ANTIGRAVITY"}}"#)
+            guard (200..<300).contains(result.statusCode), let body = result.bodyDict else { return nil }
+            return AntigravityQuotaParser.parsePlan(body: unwrapAntigravityBody(body))
+        } catch { return nil } // Subscription lookup must not discard usable quotas.
+    }
+
+    private func unwrapAntigravityBody(_ body: [String: Any]) -> [String: Any] {
+        if body["groups"] != nil || body["currentTier"] != nil || body["paidTier"] != nil ||
+            body["current_tier"] != nil || body["paid_tier"] != nil { return body }
+        if let nested = body["body"] as? [String: Any] { return nested }
+        if let text = body["body"] as? String, let data = text.data(using: .utf8),
+           let nested = try? JSONSerialization.jsonObject(with: data) as? [String: Any] { return nested }
+        return body
+    }
 
     private func fetchAntigravity(file: AuthFile, site: Site, key: String) async throws -> QuotaItem {
-        let authIndex = file.authIndex
-        let headers = [
-            "Authorization": "Bearer $TOKEN$",
-            "Content-Type": "application/json",
-            "User-Agent": "antigravity/1.11.5 windows/amd64",
-        ]
-
-        var projectId = "bamboo-precept-lgxtn"
-        if let parsed = await downloadAuthFile(site: site, key: key, name: file.name) {
-            projectId = parsed["project_id"] as? String
-                ?? parsed["projectId"] as? String
-                ?? (parsed["installed"] as? [String: Any])?["project_id"] as? String
-                ?? (parsed["installed"] as? [String: Any])?["projectId"] as? String
-                ?? (parsed["web"] as? [String: Any])?["project_id"] as? String
-                ?? (parsed["web"] as? [String: Any])?["projectId"] as? String
-                ?? projectId
+        var projectId = AntigravityQuotaParser.projectID(body: file.projectMetadata.mapValues { $0.value })
+        if projectId == nil, let downloaded = await downloadAuthFile(site: site, key: key, name: file.name) {
+            projectId = AntigravityQuotaParser.projectID(body: downloaded)
+        }
+        guard let projectId else {
+            return errorResult(provider: "antigravity", file: file, error: "Missing project ID")
         }
 
         let postData = try JSONSerialization.data(withJSONObject: ["project": projectId])
-        let postStr = String(data: postData, encoding: .utf8)!
+        let postStr = String(decoding: postData, as: UTF8.self)
+        async let planTask = antigravityPlan(site: site, key: key, authIndex: file.authIndex)
 
-        var lastError = "All URLs failed"
+        var windows: [QuotaWindow] = []
+        var lastError = "Empty quota summary"
         for url in Self.antigravityURLs {
             do {
-                let result = try await apiCall(site: site, key: key, authIndex: authIndex, method: "POST", url: url, headers: headers, data: postStr)
-                guard (200..<300).contains(result.statusCode) else { lastError = "HTTP \(result.statusCode)"; continue }
-
-                var body = result.bodyDict
-                if body != nil && body!["models"] == nil {
-                    if let nested = body!["body"] as? String, let d = nested.data(using: .utf8),
-                       let parsed = try? JSONSerialization.jsonObject(with: d) as? [String: Any] { body = parsed }
+                let result = try await apiCall(site: site, key: key, authIndex: file.authIndex,
+                                              method: "POST", url: url,
+                                              headers: Self.antigravityHeaders, data: postStr)
+                guard (200..<300).contains(result.statusCode) else {
+                    lastError = "HTTP \(result.statusCode)"
+                    continue
                 }
-                guard let models = body?["models"] as? [String: Any] else { lastError = "Empty models"; continue }
-
-                var groups: [QuotaWindow] = []
-                for gdef in Self.antigravityGroups {
-                    var minFraction: Double?
-                    var resetTime: Any?
-                    var matched = false
-
-                    for ident in gdef.identifiers {
-                        var model = models[ident] as? [String: Any]
-                        if model == nil {
-                            for (_, mv) in models {
-                                guard let mv = mv as? [String: Any] else { continue }
-                                let dn = mv["displayName"] as? String ?? ""
-                                if dn.lowercased() == ident.lowercased() { model = mv; break }
-                            }
-                        }
-                        guard let model else { continue }
-                        let qi = model["quotaInfo"] as? [String: Any] ?? model["quota_info"] as? [String: Any] ?? [:]
-                        let frac = num(qi["remainingFraction"] ?? qi["remaining_fraction"] ?? qi["remaining"])
-                        let rt = qi["resetTime"] ?? qi["reset_time"]
-                        if let frac { matched = true; if minFraction == nil || frac < minFraction! { minFraction = frac } }
-                        if rt != nil && resetTime == nil { resetTime = rt; if frac == nil { matched = true; minFraction = 0 } }
-                    }
-
-                    if matched {
-                        let remainPct = round((minFraction ?? 0) * 1000) / 10
-                        groups.append(QuotaWindow(id: "\(file.accountName):\(gdef.label)", label: gdef.label,
-                                                  usedPercent: round(100 - remainPct, 1), remainingPercent: remainPct,
-                                                  resetAt: formatResetTime(resetTime), detail: nil))
-                    }
-                }
-
-                return QuotaItem(id: "antigravity:\(file.accountName)", provider: "antigravity", account: file.accountName,
-                                 name: file.name, plan: "Cloud Code", status: "success", error: nil,
-                                 windows: groups, extra: nil, fetchedAt: Date())
-            } catch { lastError = error.localizedDescription; continue }
+                guard let body = result.bodyDict else { continue }
+                let incoming = AntigravityQuotaParser.parseWindows(
+                    body: unwrapAntigravityBody(body), accountName: file.accountName)
+                windows = AntigravityQuotaParser.mergeWindows(existing: windows, incoming: incoming)
+                // Some daily hosts return only Claude/GPT. Continue until Gemini
+                // is present, retaining actual buckets from earlier responses.
+                if AntigravityQuotaParser.hasGemini(windows: windows) { break }
+            } catch { lastError = error.localizedDescription }
         }
-        return errorResult(provider: "antigravity", file: file, error: lastError)
+
+        guard !windows.isEmpty else {
+            return errorResult(provider: "antigravity", file: file, error: lastError)
+        }
+        let plan = await planTask
+        return QuotaItem(id: "antigravity:\(file.accountName)", provider: "antigravity", account: file.accountName,
+                         name: file.name, plan: plan, status: "success", error: nil,
+                         windows: windows, extra: nil, fetchedAt: Date())
     }
 
     // MARK: - Gemini CLI
@@ -701,6 +692,8 @@ struct AuthFile: Codable {
     let disabled: Bool?
     let auth_index: String?
     let id_token: AnyCodable?
+    // Project metadata exposed by newer CLIProxyAPI auth-file listings.
+    let projectMetadata: [String: AnyCodable]
 
     private struct DynKey: CodingKey {
         var stringValue: String
@@ -722,6 +715,13 @@ struct AuthFile: Codable {
             ?? c.decodeIfPresent(String.self, forKey: DynKey(stringValue: "authIndex")!)
         id_token = try c.decodeIfPresent(AnyCodable.self, forKey: DynKey(stringValue: "id_token")!)
             ?? c.decodeIfPresent(AnyCodable.self, forKey: DynKey(stringValue: "idToken")!)
+        var projectMetadata: [String: AnyCodable] = [:]
+        for name in ["project_id", "projectId", "metadata", "attributes"] {
+            if let value = try? c.decodeIfPresent(AnyCodable.self, forKey: DynKey(stringValue: name)!) {
+                projectMetadata[name] = value
+            }
+        }
+        self.projectMetadata = projectMetadata
     }
 
     var authIndex: String { auth_index ?? "" }

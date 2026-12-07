@@ -59,6 +59,9 @@ struct QuotaWindow: Identifiable, Equatable {
     let remainingPercent: Double?
     let resetAt: String?
     let detail: String?
+    // Optional sections for providers with shared model pools (Antigravity).
+    var group: String? = nil
+    var showsQuotaAvailable: Bool = false
 
     var remaining: Double { remainingPercent ?? 0 }
 

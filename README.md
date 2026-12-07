@@ -11,6 +11,7 @@ If you're running CLIProxyAPI to manage multiple AI coding assistant accounts, c
 - **Multi-provider support** — Claude Code, Codex, Antigravity (Cloud Code), Gemini CLI, Kimi
 - **Rich quota display** — usage percentage, progress bars, reset time countdown, plan badges (Max/Pro/prolite)
 - **Claude Fable 5 weekly quota** — supports scoped `limits[]`, prefers the active valid meter, and falls back to the legacy non-dollar `iguana_necktie` without duplicate rows. Dollar pools retain their separate `Iguana Necktie` label.
+- **Antigravity grouped quotas** — Gemini and Claude/GPT pools each show their returned five-hour and weekly limits, with actual subscription labels including Ultra Lite. Partial responses from multiple quota hosts are merged without duplicate rows.
 - **Per-account refresh** — refresh individual accounts without waiting for all
 - **Hide/show accounts** — toggle visibility per account or per provider
 - **Resizable panel** — drag to adjust height, remembers your preference
@@ -65,7 +66,9 @@ xcodebuild -scheme QuotaMenu -destination 'platform=macOS' test
 The unhosted XCTest target compiles the production parser and models without
 launching the menu-bar app or contacting any configured accounts. Synthetic
 payloads cover modern Fable limits, active selection, legacy fallback,
-deduplication, dollar-pool separation, and malformed inputs.
+deduplication, dollar-pool separation, and malformed inputs. Antigravity tests
+cover grouped quota parsing, actual subscription tiers, project metadata,
+partial-host merging, and request failures using an offline URLProtocol stub.
 
 ## How It Works
 
