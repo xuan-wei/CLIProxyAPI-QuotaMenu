@@ -26,6 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             button.target = self
         }
         panelManager.setStatusItem(statusItem)
+        _ = UpdateChecker.shared
     }
 
     @objc private func statusItemClicked(_ sender: NSStatusBarButton) {
@@ -65,6 +66,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         menu.addItem(.separator())
 
+        let updateItem = NSMenuItem(title: "检查更新…", action: #selector(checkForUpdates), keyEquivalent: "")
+        updateItem.target = self
+        updateItem.isEnabled = UpdateChecker.shared.canCheckForUpdates
+        menu.addItem(updateItem)
         menu.addItem(withTitle: "Settings...", action: #selector(openSettings), keyEquivalent: ",").target = self
         menu.addItem(withTitle: "Quit", action: #selector(quitApp), keyEquivalent: "q").target = self
 
@@ -89,6 +94,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 .environmentObject(self.store)
                 .environmentObject(self.viewModel)
         }
+    }
+
+    @objc private func checkForUpdates() {
+        panelManager.hide()
+        UpdateChecker.shared.checkNow()
     }
 
     @objc private func quitApp() {

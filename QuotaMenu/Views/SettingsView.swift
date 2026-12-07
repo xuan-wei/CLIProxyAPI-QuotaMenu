@@ -192,30 +192,18 @@ struct GeneralSettingsView: View {
                 Text("Version"); Spacer()
                 Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0")
                     .foregroundStyle(.secondary)
-                Button {
+                Button("检查更新…") {
                     updateChecker.checkNow()
-                } label: {
-                    if updateChecker.isChecking {
-                        ProgressView().scaleEffect(0.5).frame(width: 14, height: 14)
-                    } else {
-                        Text("检查更新").font(.caption)
-                    }
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.small)
-                .disabled(updateChecker.isChecking)
+                .disabled(!updateChecker.canCheckForUpdates)
             }
 
-            if updateChecker.hasUpdate, let ver = updateChecker.latestVersion {
-                HStack {
-                    Image(systemName: "gift.fill").foregroundStyle(.orange).font(.caption)
-                    Text("新版本 \(ver) 可用").font(.caption).foregroundStyle(.orange)
-                    Spacer()
-                    if let url = updateChecker.releaseURL {
-                        Link("前往下载", destination: url).font(.caption)
-                    }
-                }
-            }
+            Toggle("自动检查更新", isOn: $updateChecker.automaticallyChecksForUpdates)
+            Text("下载完整更新包，验证后安装并重启。不会下载增量包。")
+                .font(.caption)
+                .foregroundStyle(.secondary)
 
             Divider()
 

@@ -39,6 +39,19 @@ If you're running CLIProxyAPI to manage multiple AI coding assistant accounts, c
 4. Enter your CLIProxyAPI URL and management key
 5. Left-click the icon to open the quota panel
 
+## In-app Updates (1.1.6+)
+
+Sparkle 2.10.1 provides signed **full ZIP** downloads, installation and relaunch;
+no delta packages are generated or published. Use **检查更新…** in the tray menu
+or Settings. Automatic checks are opt-in; installation remains user initiated.
+Versions 1.1.5 and earlier need one manual installation of 1.1.6 or later.
+Subsequent stable releases are delivered through the appcast attached to the
+latest GitHub Release.
+
+Maintainers: follow [the update publishing guide](docs/UPDATES.md). Every future
+stable Release must include both the signed ZIP and `appcast.xml`. The signing
+private key stays in the macOS Keychain, never in the repository.
+
 ## Build from Source
 
 ### Prerequisites

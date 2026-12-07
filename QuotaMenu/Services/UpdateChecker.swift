@@ -1,89 +1,42 @@
-import Foundation
+import AppKit
 import Combine
-import SwiftUI
+import Sparkle
 
+/// Sparkle owns discovery, signature verification, full-package installation,
+/// and relaunch. No custom downloader or executable replacement code is used.
 @MainActor
 final class UpdateChecker: ObservableObject {
     static let shared = UpdateChecker()
 
-    @Published var latestVersion: String?
-    @Published var hasUpdate = false
-    @Published var releaseURL: URL?
-    @Published var isChecking = false
-
-    @AppStorage("lastUpdateCheck") private var lastCheck: Double = 0
-    @AppStorage("skippedVersion") private var skippedVersion: String = ""
-
-    private var timer: AnyCancellable?
-    private let repoURL = "https://api.github.com/repos/xuan-wei/CLIProxyAPI-QuotaMenu/releases/latest"
-
-    private var currentVersion: String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.0.0"
+    @Published private(set) var canCheckForUpdates = false
+    @Published var automaticallyChecksForUpdates = false {
+        didSet {
+            guard controller.updater.automaticallyChecksForUpdates != automaticallyChecksForUpdates else { return }
+            controller.updater.automaticallyChecksForUpdates = automaticallyChecksForUpdates
+        }
     }
 
+    private let controller: SPUStandardUpdaterController
+    private var observations = Set<AnyCancellable>()
+
     private init() {
-        if Date().timeIntervalSince1970 - lastCheck > 86400 {
-            Task { await check(manual: false) }
-        }
-        timer = Timer.publish(every: 86400, on: .main, in: .common)
-            .autoconnect()
-            .sink { [weak self] _ in
-                guard let self else { return }
-                Task { await self.check(manual: false) }
-            }
+        controller = SPUStandardUpdaterController(startingUpdater: true,
+                                                  updaterDelegate: nil,
+                                                  userDriverDelegate: nil)
+        controller.updater.publisher(for: \.canCheckForUpdates)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] in self?.canCheckForUpdates = $0 }
+            .store(in: &observations)
+        controller.updater.publisher(for: \.automaticallyChecksForUpdates)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] in self?.automaticallyChecksForUpdates = $0 }
+            .store(in: &observations)
     }
 
     func checkNow() {
-        skippedVersion = ""
-        Task { await check(manual: true) }
-    }
-
-    func skipCurrentVersion() {
-        if let ver = latestVersion {
-            skippedVersion = ver
-            hasUpdate = false
-        }
-    }
-
-    private func check(manual: Bool = false) async {
-        guard !isChecking else { return }
-        isChecking = true
-        defer { isChecking = false }
-
-        guard let url = URL(string: repoURL) else { return }
-        var request = URLRequest(url: url)
-        request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-        request.timeoutInterval = 15
-
-        do {
-            let (data, response) = try await URLSession.shared.data(for: request)
-            guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else { return }
-            guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { return }
-
-            let tagName = (json["tag_name"] as? String ?? "").trimmingCharacters(in: .whitespaces)
-            let remote = tagName.hasPrefix("v") ? String(tagName.dropFirst()) : tagName
-            let htmlURL = json["html_url"] as? String
-
-            latestVersion = remote
-            releaseURL = htmlURL.flatMap { URL(string: $0) }
-            let newer = isNewer(remote: remote, local: currentVersion)
-            hasUpdate = newer && (manual || remote != skippedVersion)
-            lastCheck = Date().timeIntervalSince1970
-        } catch {
-            // Silently fail — update check is best-effort
-        }
-    }
-
-    private func isNewer(remote: String, local: String) -> Bool {
-        let r = remote.split(separator: ".").compactMap { Int($0) }
-        let l = local.split(separator: ".").compactMap { Int($0) }
-        let count = max(r.count, l.count)
-        for i in 0..<count {
-            let rv = i < r.count ? r[i] : 0
-            let lv = i < l.count ? l[i] : 0
-            if rv > lv { return true }
-            if rv < lv { return false }
-        }
-        return false
+        guard canCheckForUpdates else { return }
+        // The app is an LSUIElement: bring Sparkle's standard update window forward.
+        NSApp.activate(ignoringOtherApps: true)
+        controller.checkForUpdates(nil)
     }
 }

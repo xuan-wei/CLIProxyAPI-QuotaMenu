@@ -29,6 +29,7 @@
 		D3BFCA081BA48C1C2A920C73 /* ClaudeQuotaParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA537FB772E8C10C874CB9B8 /* ClaudeQuotaParserTests.swift */; };
 		E8D619CD9669163770CD99EA /* UpdateChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61E1FC8443DA3071C71CB989 /* UpdateChecker.swift */; };
 		EEBE982CA72990C7C1B06DE2 /* AntigravityQuotaParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 952830642EC155AC43C78237 /* AntigravityQuotaParser.swift */; };
+		F610AC23328BA6ED4EE5B23D /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 12C48A0A96F437E6B30A175E /* Sparkle */; };
 		F67776275E2EA106CB7A95B1 /* QuotaData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D19B821E5B97041D46AAEC0 /* QuotaData.swift */; };
 		F6AD7FC8EBB42154191B9C02 /* Site.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10D6229B5F04EE3C7021539D /* Site.swift */; };
 /* End PBXBuildFile section */
@@ -58,6 +59,17 @@
 		B2768A4F74B6CD3D145DEB9F /* QuotaListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuotaListView.swift; sourceTree = "<group>"; };
 		F7398EBB3FA0D5EB05B2626E /* SettingsWindowManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindowManager.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		9F692129B55A56956B3B31D9 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F610AC23328BA6ED4EE5B23D /* Sparkle in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		037B00CDEDCF68E1998E7034 /* Services */ = {
@@ -162,6 +174,7 @@
 			buildPhases = (
 				B4D0B2DB838191E7CD01E9BB /* Sources */,
 				E315E64286B527E88F1E5462 /* Resources */,
+				9F692129B55A56956B3B31D9 /* Frameworks */,
 			);
 			buildRules = (
 			);
@@ -169,6 +182,7 @@
 			);
 			name = QuotaMenu;
 			packageProductDependencies = (
+				12C48A0A96F437E6B30A175E /* Sparkle */,
 			);
 			productName = QuotaMenu;
 			productReference = 7088D1AE2F5291E6E3963534 /* QuotaMenu.app */;
@@ -219,6 +233,9 @@
 			);
 			mainGroup = 0CA231FB891971715D3D4FDD;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				5B31760AAC76E9B76F5F5296 /* XCRemoteSwiftPackageReference "Sparkle" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 846FFDC0F5DD629DD3A83175 /* Products */;
 			projectDirPath = "";
@@ -510,6 +527,25 @@
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		5B31760AAC76E9B76F5F5296 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = exactVersion;
+				version = 2.10.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		12C48A0A96F437E6B30A175E /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5B31760AAC76E9B76F5F5296 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 12E767D6EEC92CFF567336D9 /* Project object */;
 }

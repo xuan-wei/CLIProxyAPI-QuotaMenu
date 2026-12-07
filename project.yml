@@ -6,6 +6,11 @@ options:
   xcodeVersion: "16.0"
   minimumXcodeGenVersion: "2.30"
 
+packages:
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    exactVersion: 2.10.1
+
 settings:
   base:
     SWIFT_VERSION: "5.9"
@@ -18,6 +23,8 @@ targets:
     platform: macOS
     sources:
       - QuotaMenu
+    dependencies:
+      - package: Sparkle
     settings:
       base:
         INFOPLIST_FILE: QuotaMenu/Info.plist
@@ -32,6 +39,9 @@ targets:
       properties:
         com.apple.security.app-sandbox: false
         com.apple.security.network.client: true
+        # Ad-hoc signing has no Team ID to match Sparkle's framework signature.
+        # Remove when migrating to Developer ID signing of the entire bundle.
+        com.apple.security.cs.disable-library-validation: true
 
   QuotaMenuTests:
     type: bundle.unit-test
